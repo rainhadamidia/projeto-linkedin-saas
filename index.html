@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinkedFlow — Apresentação do Projeto</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue: #0077B5;
+    --blue-light: #00A0DC;
+    --blue-glow: rgba(0,119,181,0.3);
+    --green: #00C48C;
+    --orange: #FF6B35;
+    --bg: #060B18;
+    --bg2: #0D1526;
+    --bg3: #111D35;
+    --border: rgba(0,119,181,0.25);
+    --text: #E8EDF5;
+    --muted: #7A90B0;
+  }
+
+  html, body { height: 100%; font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); overflow: hidden; }
+
+  /* ── SLIDE WRAPPER ── */
+  .deck { width: 100vw; height: 100vh; position: relative; }
+  .slide {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 48px 64px;
+    opacity: 0; pointer-events: none;
+    transition: opacity .5s ease, transform .5s ease;
+    transform: translateX(60px);
+    overflow: hidden;
+  }
+  .slide.active { opacity: 1; pointer-events: all; transform: translateX(0); }
+  .slide.prev { opacity: 0; transform: translateX(-60px); }
+
+  /* ── MOBILE: slides com scroll interno ── */
+  @media (max-width: 768px) {
+    html, body { overflow: hidden; }
+
+    .slide {
+      padding: 56px 18px 80px;
+      justify-content: flex-start;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* grids viram coluna única */
+    .grid-2, .grid-3, .grid-4 {
+      grid-template-columns: 1fr !important;
+      gap: 12px !important;
+    }
+
+    /* sidebar menor e mais discreta */
+    .sidebar-nav { right: 8px; }
+    .sidebar-track { width: 2px; }
+    .sidebar-dot { width: 6px; height: 6px; }
+
+    /* número do slide */
+    .slide-num { top: 14px; right: 14px; font-size: 10px; }
+
+    /* kbd hint some no mobile */
+    .kbd-hint { display: none; }
+
+    /* tipografia */
+    h1 { font-size: clamp(30px, 8vw, 48px) !important; }
+    h2 { font-size: clamp(22px, 6vw, 34px) !important; }
+    h3 { font-size: clamp(14px, 4vw, 18px) !important; }
+    p  { font-size: clamp(13px, 3.5vw, 15px) !important; }
+
+    /* cover */
+    #s1 .logo-text { font-size: 28px !important; }
+    #s1 .logo-icon { width: 48px; height: 48px; font-size: 24px; }
+    #s1 .subtitle  { font-size: 14px !important; }
+    #s1 .partners  { flex-wrap: wrap; justify-content: center; }
+
+    /* pills do cover: 2 por linha */
+    #s1 > div[style*="display:flex"][style*="gap:32px"] {
+      gap: 10px !important;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .pill { font-size: 11px !important; padding: 6px 12px !important; }
+
+    /* cards */
+    .card, .card-sm { padding: 14px 16px !important; }
+
+    /* planos: empilha */
+    .plan-card { padding: 18px 16px !important; }
+    .plan-card .price { font-size: 26px !important; }
+
+    /* stack items */
+    .stack-item { padding: 10px 12px !important; }
+
+    /* tabela: scroll horizontal */
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .table { min-width: 520px; font-size: 11px !important; }
+    .table th, .table td { padding: 8px 10px !important; }
+
+    /* timeline */
+    .tl-content { padding-bottom: 14px; }
+
+    /* score ring menor */
+    .score-ring { width: 100px !important; height: 100px !important; }
+    .score-ring::before { width: 78px !important; height: 78px !important; }
+    .score-ring .score-val { font-size: 24px !important; }
+
+    /* slide 12: VS empilha verticalmente */
+    #s12 > div > div[style*="grid-template-columns:1fr 40px 1fr"] {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 12px !important;
+    }
+    #s12 > div > div > div[style*="writing-mode"] {
+      writing-mode: horizontal-tb !important;
+      text-orientation: mixed !important;
+      text-align: center;
+      padding: 4px 0;
+      font-size: 16px !important;
+    }
+
+    /* roadmap fases: empilha */
+    .phase-card { padding: 14px 16px !important; }
+
+    /* métricas */
+    .metric-big .num { font-size: clamp(28px, 7vw, 44px) !important; }
+
+    /* glow circles: esconde no mobile para performance */
+    .glow-circle { display: none; }
+
+    /* badges wrap */
+    div[style*="display:flex"][style*="flex-wrap:wrap"] { gap: 8px !important; }
+  }
+
+  /* ── TABLET (768px – 1024px) ── */
+  @media (min-width: 769px) and (max-width: 1024px) {
+    .slide { padding: 40px 36px; }
+    .grid-3 { grid-template-columns: 1fr 1fr !important; }
+    .grid-4 { grid-template-columns: 1fr 1fr !important; }
+    h1 { font-size: clamp(36px, 5vw, 56px) !important; }
+    h2 { font-size: clamp(24px, 3.5vw, 38px) !important; }
+    .sidebar-nav { right: 14px; }
+  }
+
+  /* ── BG GRID ── */
+  .slide::before {
+    content: '';
+    position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(0,119,181,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,119,181,.06) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  /* ── NAV (removida) ── */
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px;
+    background: linear-gradient(90deg, var(--blue), var(--blue-light));
+    transition: width .4s ease; z-index: 100;
+    box-shadow: 0 0 8px var(--blue-glow);
+  }
+
+  /* ── SLIDE NUMBER ── */
+  .slide-num {
+    position: fixed; top: 20px; right: 28px;
+    font-size: 12px; color: var(--muted); z-index: 100;
+    font-weight: 500; letter-spacing: .05em;
+  }
+
+  /* ── TYPOGRAPHY ── */
+  .tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--blue-light); border: 1px solid var(--border);
+    padding: 5px 14px; border-radius: 50px; margin-bottom: 20px;
+    background: rgba(0,119,181,.08);
+  }
+  .tag .dot-tag { width: 6px; height: 6px; border-radius: 50%; background: var(--blue-light); animation: blink 1.5s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  h1 { font-size: clamp(42px, 6vw, 72px); font-weight: 900; line-height: 1.05; letter-spacing: -.03em; }
+  h2 { font-size: clamp(28px, 3.5vw, 44px); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
+  h3 { font-size: clamp(16px, 2vw, 22px); font-weight: 700; }
+  p  { font-size: clamp(14px, 1.6vw, 17px); color: var(--muted); line-height: 1.7; }
+
+  .blue { color: var(--blue-light); }
+  .green { color: var(--green); }
+  .orange { color: var(--orange); }
+  .white { color: #fff; }
+
+  .gradient-text {
+    background: linear-gradient(135deg, #fff 0%, var(--blue-light) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 16px; padding: 24px 28px;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .card:hover { border-color: var(--blue); box-shadow: 0 0 24px var(--blue-glow); }
+
+  .card-sm {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 20px;
+  }
+
+  /* ── GRID HELPERS ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; width: 100%; }
+  .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 14px; width: 100%; }
+
+  /* ── BADGE ── */
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 50px;
+  }
+  .badge-blue { background: rgba(0,119,181,.18); color: var(--blue-light); }
+  .badge-green { background: rgba(0,196,140,.15); color: var(--green); }
+  .badge-orange { background: rgba(255,107,53,.15); color: var(--orange); }
+
+  /* ── CHECK LIST ── */
+  .checklist { display: flex; flex-direction: column; gap: 10px; }
+  .check-item { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: var(--text); }
+  .check-icon { width: 18px; height: 18px; border-radius: 50%; background: rgba(0,196,140,.2); color: var(--green); display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── PILL ── */
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 50px; padding: 8px 16px; font-size: 13px; font-weight: 500;
+  }
+  .pill-icon { font-size: 16px; }
+
+  /* ── DIVIDER ── */
+  .divider { width: 48px; height: 3px; background: linear-gradient(90deg, var(--blue), var(--blue-light)); border-radius: 2px; margin: 16px 0; }
+
+  /* ── GLOW CIRCLE ── */
+  .glow-circle {
+    position: absolute; border-radius: 50%; pointer-events: none; filter: blur(80px); opacity: .18;
+  }
+
+  /* ── METRIC BIG ── */
+  .metric-big { text-align: center; }
+  .metric-big .num { font-size: clamp(36px, 5vw, 60px); font-weight: 900; letter-spacing: -.04em; }
+  .metric-big .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; margin-top: 4px; }
+
+  /* ── TIMELINE ── */
+  .timeline { display: flex; flex-direction: column; gap: 0; width: 100%; }
+  .tl-item { display: flex; gap: 20px; position: relative; }
+  .tl-left { display: flex; flex-direction: column; align-items: center; width: 40px; flex-shrink: 0; }
+  .tl-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--blue); border: 3px solid var(--bg2); box-shadow: 0 0 0 3px var(--blue-glow); flex-shrink: 0; }
+  .tl-line { width: 2px; flex: 1; background: var(--border); min-height: 20px; }
+  .tl-content { flex: 1; padding-bottom: 20px; }
+  .tl-header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+
+  /* ── SCORE BAR ── */
+  .score-bar { height: 6px; border-radius: 3px; background: var(--bg3); overflow: hidden; margin-top: 6px; }
+  .score-fill { height: 100%; border-radius: 3px; }
+
+  /* ── TABLE ── */
+  .table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .table th { text-align: left; padding: 10px 16px; color: var(--muted); font-weight: 600; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+  .table td { padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,.04); }
+  .table tr:last-child td { border-bottom: none; }
+  .table tr:hover td { background: rgba(0,119,181,.05); }
+
+  /* ── SLIDE 1: COVER ── */
+  #s1 { text-align: center; }
+  #s1 .logo-wrap { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 32px; }
+  #s1 .logo-icon {
+    width: 64px; height: 64px; border-radius: 16px;
+    background: linear-gradient(135deg, var(--blue), var(--blue-light));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; box-shadow: 0 0 40px var(--blue-glow);
+  }
+  #s1 .logo-text { font-size: 40px; font-weight: 900; letter-spacing: -.03em; }
+  #s1 .subtitle { font-size: clamp(16px, 2vw, 20px); color: var(--muted); max-width: 620px; margin: 0 auto 40px; }
+  #s1 .partners { display: flex; align-items: center; gap: 12px; justify-content: center; }
+  #s1 .avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--blue), #004d7a); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; border: 2px solid var(--border); }
+  #s1 .partner-text { font-size: 13px; color: var(--muted); }
+  #s1 .partner-text strong { color: var(--text); }
+
+  /* ── SLIDE 2: PROBLEMA ── */
+  .pain-item { display: flex; align-items: flex-start; gap: 16px; }
+  .pain-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(255,107,53,.12); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+
+  /* ── SLIDE 5: ICP SCORE ── */
+  .score-ring {
+    width: 140px; height: 140px; border-radius: 50%;
+    background: conic-gradient(var(--blue) 0% 82%, var(--bg3) 82% 100%);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; flex-shrink: 0;
+  }
+  .score-ring::before {
+    content: ''; position: absolute; width: 110px; height: 110px; border-radius: 50%;
+    background: var(--bg2);
+  }
+  .score-ring .score-val { position: relative; z-index: 1; font-size: 32px; font-weight: 900; color: var(--blue-light); }
+
+  /* ── PLAN CARD ── */
+  .plan-card {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 20px;
+    padding: 28px 24px; display: flex; flex-direction: column; gap: 16px;
+    transition: all .2s;
+  }
+  .plan-card.featured {
+    border-color: var(--blue);
+    box-shadow: 0 0 40px var(--blue-glow);
+    background: linear-gradient(180deg, rgba(0,119,181,.12) 0%, var(--bg2) 100%);
+  }
+  .plan-card .price { font-size: 32px; font-weight: 900; letter-spacing: -.03em; }
+  .plan-card .price span { font-size: 14px; font-weight: 400; color: var(--muted); }
+  .plan-feature { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
+  .plan-feature .chk { color: var(--green); font-size: 11px; }
+
+  /* ── STACK ITEM ── */
+  .stack-item {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--bg3); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px;
+  }
+  .stack-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+
+  /* ── ROADMAP ── */
+  .phase-card {
+    border-radius: 16px; padding: 20px 22px;
+    border-left: 4px solid;
+    background: var(--bg2);
+  }
+  .phase-card.p1 { border-color: var(--green); }
+  .phase-card.p2 { border-color: var(--blue-light); }
+  .phase-card.p3 { border-color: var(--orange); }
+
+  .sprint-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .sprint-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border); flex-shrink: 0; }
+
+  /* ── FINANCEIRO ── */
+  .fin-row { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 10px; }
+  .fin-row:nth-child(odd) { background: rgba(0,119,181,.05); }
+  .fin-bar-wrap { flex: 1; height: 8px; background: var(--bg3); border-radius: 4px; overflow: hidden; }
+  .fin-bar { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--blue), var(--blue-light)); }
+
+  /* ── DIFFERENTIALS ── */
+  .diff-item { display: flex; align-items: flex-start; gap: 14px; }
+  .diff-num { font-size: 28px; font-weight: 900; color: var(--blue); opacity: .4; line-height: 1; flex-shrink: 0; width: 36px; }
+
+  /* keyboard hint */
+  .kbd-hint {
+    position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+    font-size: 10px; color: rgba(122,144,176,0.45); z-index: 100;
+    pointer-events: none; letter-spacing: .04em;
+  }
+
+  /* ── BARRA LATERAL DIREITA ── */
+  .sidebar-nav {
+    position: fixed; right: 22px; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; align-items: center;
+    z-index: 100;
+  }
+  .sidebar-track {
+    position: relative;
+    width: 2px;
+    background: rgba(0,119,181,.18);
+    border-radius: 2px;
+  }
+  .sidebar-fill {
+    position: absolute; top: 0; left: 0;
+    width: 100%; border-radius: 2px;
+    background: linear-gradient(180deg, var(--blue), var(--blue-light));
+    transition: height .4s ease;
+    box-shadow: 0 0 6px var(--blue-glow);
+  }
+  .sidebar-dot {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(0,119,181,.35); cursor: pointer;
+    transition: background .2s, transform .2s, box-shadow .2s;
+    border: none; padding: 0;
+  }
+  .sidebar-dot.active {
+    background: var(--blue-light);
+    transform: translateX(-50%) scale(1.5);
+    box-shadow: 0 0 8px var(--blue-light);
+  }
+  .sidebar-dot:hover:not(.active) { background: var(--blue); transform: translateX(-50%) scale(1.2); }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar" style="width:8.33%"></div>
+<div class="slide-num" id="slideNum">01 / 12</div>
+<div class="kbd-hint">← → para navegar</div>
+
+<!-- BARRA LATERAL DIREITA -->
+<div class="sidebar-nav" id="sidebarNav">
+  <div class="sidebar-track" id="sidebarTrack">
+    <div class="sidebar-fill" id="sidebarFill"></div>
+  </div>
+</div>
+
+<div class="deck" id="deck">
+
+  <!-- ══════════════════════════════════════════════════
+       SLIDE 1 — COVER
+  ══════════════════════════════════════════════════ -->
+  <div class="slide active" id="s1">
+    <div class="glow-circle" style="width:600px;height:600px;background:var(--blue);top:-200px;right:-200px;"></div>
+    <div class="glow-circle" style="width:400px;height:400px;background:#004d7a;bottom:-100px;left:-100px;"></div>
+
+    <div class="logo-wrap">
+      <div class="logo-icon">🔗</div>
+      <div class="logo-text gradient-text">LinkedFlow</div>
+    </div>
+
+    <div class="tag"><span class="dot-tag"></span>Apresentação Estratégica do Projeto</div>
+    <h1 class="gradient-text" style="margin-bottom:20px;">O LinkedIn que<br>converte sozinho.</h1>
+    <p class="subtitle">Plataforma all-in-one de captação, qualificação por IA e automação de leads B2B via LinkedIn — desenvolvida em parceria pela AIOX.</p>
+
+    <div style="display:flex;gap:32px;margin-top:40px;flex-wrap:wrap;justify-content:center;">
+      <div class="pill"><span class="pill-icon">🤖</span> IA de Qualificação</div>
+      <div class="pill"><span class="pill-icon">⚡</span> Automação Completa</div>
+      <div class="pill"><span class="pill-icon">📊</span> ICP Score 0-100</div>
+      <div class="pill"><span class="pill-icon">📞</span> Integração com Ligações</div>
+    </div>
+
+    <div style="margin-top:48px;display:flex;align-items:center;gap:16px;">
+      <div class="partners">
+        <div class="avatar">E</div>
+        <div class="avatar" style="margin-left:-10px;">V</div>
+      </div>
+      <div class="partner-text">
+        <strong>Emily Susan</strong> (Marketing & Produto) <span style="margin:0 8px;opacity:.4;">×</span>
+        <strong>Vinícius Matos</strong> (Desenvolvimento)
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SLIDE 2 — O PROBLEMA
+  ══════════════════════════════════════════════════ -->
+  <div class="slide" id="s2">
+    <div class="glow-circle" style="width:500px;height:500px;background:var(--orange);top:-200px;left:-150px;opacity:.1;"></div>
+
+    <div style="width:100%;max-width:900px;">
+      <div class="tag"><span class="dot-tag"></span>O Problema</div>
+      <h2 style="margin-bottom:8px;">Gerar leads B2B no LinkedIn<br>é <span class="orange">caro, lento e manual.</span></h2>
+      <div class="divider"></div>
+
+      <div class="grid-2" style="margin-top:32px;gap:24px;">
+        <div class="card pain-item">
+          <div class="pain-icon">⏰</div>
+          <div>
+            <h3 style="margin-bottom:6px;">+10h/semana perdidas</h3>
+            <p>Prospecção manual, busca de perfis, envio de mensagens e follow-ups consomem horas que deveriam ir para vendas.</p>
+          </div>
+        </div>
+        <div class="card pain-item">
+          <div class="pain-icon">💸</div>
+          <div>
+            <h3 style="margin-bottom:6px;">R$ 740+ em ferramentas</h3>
+            <p>As empresas usam 4 ou mais ferramentas separadas (Sales Navigator, Waalaxy, CRM, automação) sem integração real.</p>
+          </div>
+        </div>
+        <div class="card pain-item">
+          <div class="pain-icon">🎯</div>
+          <div>
+            <h3 style="margin-bottom:6px;">Leads sem qualificação real</h3>
+            <p>Nenhuma ferramenta atual cruza cargo, porte, engajamento e renda para dizer se o lead realmente vale a abordagem.</p>
+          </div>
+        </div>
+        <div class="card pain-item">
+          <div class="pain-icon">📉</div>
+          <div>
+            <h3 style="margin-bottom:6px;">Taxa de resposta baixa</h3>
+            <p>Mensagens genéricas e sem contexto resultam em menos de 5% de resposta. O timing e a personalização são ignorados.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SLIDE 3 — A SOLUÇÃO
+  ══════════════════════════════════════════════════ -->
+  <div class="slide" id="s3">
+    <div class="glow-circle" style="width:500px;height:500px;background:var(--blue);top:-150px;right:-150px;"></div>
+
+    <div style="width:100%;max-width:900px;">
+      <div class="tag"><span class="dot-tag"></span>A Solução</div>
+      <h2 style="margin-bottom:8px;">LinkedFlow é o <span class="blue">sistema operacional</span><br>de crescimento no LinkedIn.</h2>
+      <div class="divider"></div>
+
+      <div class="grid-3" style="margin-top:32px;">
+        <div class="card" style="text-align:center;">
+          <div style="font-size:40px;margin-bottom:16px;">🎣</div>
+          <h3 style="margin-bottom:8px;" class="blue">Captação</h3>
+          <p>Busca automática diária por perfis que se encaixam no seu ICP. Sem Sales Navigator.</p>
+        </div>
+        <div class="card" style="text-align:center;border-color:var(--blue);box-shadow:0 0 30px var(--blue-glow);">
+          <div style="font-size:40px;margin-bottom:16px;">🧠</div>
+          <h3 style="margin-bottom:8px;" class="blue">Qualificação IA</h3>
+          <p>ICP Score de 0 a 100 cruzando cargo, porte, engajamento e renda estimada em tempo real.</p>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div style="font-size:40px;margin-bottom:16px;">🔥</div>
+          <h3 style="margin-bottom:8px;" class="blue">Conversão</h3>
+          <p>Funil de 6 etapas automatizado: do primeiro contato até o agendamento da reunião comercial.</p>
+        </div>
+      </div>
+
+      <div style="margin-top:24px;display:flex;gap:16px;flex-wrap:wrap;">
+        <div class="badge badge-green">✓ Substitui 4 ferramentas</div>
+        <div class="badge badge-blue">✓ Sem Sales Navigator</div>
+        <div class="badge badge-blue">✓ Conta gratuita do LinkedIn</div>
+        <div class="badge badge-green">✓ Setup em menos de 20 minutos</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SLIDE 4 — COMO FUNCIONA
+  ══════════════════════════════════════════════════ -->
+  <div class="slide" id="s4">
+    <div style="width:100%;max-width:920px;">
+      <div class="tag"><span class="dot-tag"></span>Como Funciona</div>
+      <h2 style="margin-bottom:8px;">4 fases. <span class="blue">1 plataforma.</span> Resultado automático.</h2>
+      <div class="divider"></div>
+
+      <div class="timeline" style="margin-top:28px;">
+        <div class="tl-item">
+          <div class="tl-left"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-content">
+            <div class="tl-header">
+              <span class="badge badge-blue">Fase 1</span>
+              <h3>Captação via Unpile API</h3>
+            </div>
+            <p style="font-size:13px;">Define ICP (cargo, porte, setor, localização) → busca diária automática no LinkedIn → leads armazenados no banco de dados.</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-content">
+            <div class="tl-header">
+              <span class="badge badge-blue">Fase 2</span>
+              <h3>Qualificação Inteligente (ICP Score)</h3>
+            </div>
+            <p style="font-size:13px;">IA analisa cargo (25%), empresa (20%), atividade (20%), senioridade (15%), renda estimada (15%), conexões (5%) → classifica: 🔴 Frio / 🟡 Morno / 🟢 Quente.</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-content">
+            <div class="tl-header">
+              <span class="badge badge-blue">Fase 3</span>
+              <h3>Aquecimento Automatizado (22 dias)</h3>
+            </div>
+            <p style="font-size:13px;">Dia 0-3: Visualizar + seguir → Dia 4-7: Comentar + conectar → Dia 8-14: Mensagem de valor → Dia 15-21: Qualificação via DM → Dia 22+: Pitch + call.</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left"><div class="tl-dot" style="background:var(--green);box-shadow:0 0 0 3px rgba(0,196,140,.3);"></div></div>
+          <div class="tl-content">
+            <div class="tl-header">
+              <span class="badge badge-green">Fase 4</span>
+              <h3>Dashboard de Inteligência</h3>
+            </div>
+            <p style="font-size:13px;">Métricas de funil completo + previsão de conversão com IA + ROI em tempo real + integração com Pipedrive/HubSpot.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SLIDE 5 — ICP SCORE (DIFERENCIAL CENTRAL)
+  ══════════════════════════════════════════════════ -->
+  <div class="slide" id="s5">
+    <div class="glow-circle" style="width:400px;height:400px;background:var(--green);bottom:-100px;right:-100px;opacity:.12;"></div>
+
+    <div style="width:100%;max-width:900px;">
+      <div class="tag"><span class="dot-tag"></span>Diferencial Central</div>
+      <h2 style="margin-bottom:8px;">ICP Score — <span class="green">o coração da plataforma.</span></h2>
+      <div class="divider"></div>
+
+      <div class="grid-2" style="margin-top:28px;align-items:center;">
+        <div>
+          <div style="display:flex;align-items:center;gap:24px;margin-bottom:24px;">
+            <div class="score-ring"><span class="score-val">82</span></div>
+            <div>
+              <div class="badge badge-green" style="margin-bottom:8px;">🟢 Lead Quente</div>
+              <p style="font-size:13px;">CEO · Empresa 120 funcionários<br>SaaS/Tech · Posta 4x/semana<br>São Paulo · 800+ conexões</p>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span class="white">Dimensão Profissional</span><span class="blue">60 pts</span></div>
+              <div class="score-bar"><div class="score-fill" style="width:75%;background:linear-gradient(90deg,var(--blue),var(--blue-light));"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span class="white">Dimensão Comportamental</span><span class="blue">35 pts</span></div>
+              <div class="score-bar"><div class="score-fill" style="width:55%;background:linear-gradient(90deg,var(--blue),var(--blue-light));"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span class="white">Dimensão Financeira</span><span class="blue">35 pts</span></div>
+              <div class="score-bar"><div class="score-fill" style="width:60%;background:linear-gradient(90deg,var(--blue),var(--blue-light));"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card-sm">
+            <div style="font-size:11px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em;">Pesos por variável</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <div class="sprint-item"><div class="sprint-dot" style="background:var(--blue-light);"></div>Cargo: 25%</div>
+              <div class="sprint-item"><div class="sprint-dot" style="background:var(--blue-light);"></div>Empresa: 20%</div>
+              <div class="sprint-item"><div class="sprint-dot" style="background:var(--blue-light);"></div>Atividade LI: 20%</div>
+              <div class="sprint-item"><div class="sprint-dot" style="background:var(--blue-light);"></div>Senioridade: 15%</div>
+              <div class="sprint-item"><div class="sprint-dot" style="background:var(--blue-light);"></div>Renda Est.: 15%</div>
+              <div class="sprint-item"><div class="sprint-dot" style="background:var(--blue-light);"></div>Conexões: 5%</div>
+            </div>
+          </div>
+          <div class="card-sm" style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:13px;">🔴 Lead Frio</span>
+              <span class="badge badge-orange">0 – 40</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:13px;">🟡 Lead Morno</span>
+              <span class="badge badge-blue">41 – 70</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:13px;">🟢 Lead Quente</span>
+              <span class="badge badge-green">71 – 100</span>
+            </div>
+          </div>
+          <div class="card-sm" style="background:rgba(0,196,140,.06);border-color:rgba(0,196,140,.2);">
+            <p style="font-size:13px;color:var(--green);">Insight automático gerado pela IA:<br><span style="color:var(--text);">"Lead tem alta senioridade mas baixa atividade no LinkedIn. Prioridade média — aguardar publicação."</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SLIDE 6 — STACK TECNOLÓGICO
+  ══════════════════════════════════════════════════ -->
+  <div class="slide" id="s6">
+    <div style="width:100%;max-width:900px;">
+      <div class="tag"><span class="dot-tag"></span>Stack Tecnológico</div>
+      <h2 style="margin-bottom:8px;">Tecnologia <span class="blue">robusta e escalável</span><br>do dia 1.</h2>
+      <div class="divider"></div>
+
+      <div class="grid-3" style="margin-top:28px;">
+        <div>
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px;font-weight:600;">Backend</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="stack-item">
+              <div class="stack-icon" style="background:rgba(0,119,181,.15);">🔗</div>
+              <div><div style="font-size:13px;font-weight:600;">Unpile API</div><div style="font-size:11px;color:var(--muted);">Acesso ao LinkedIn</div></div>
+            </div>
+            <div class="stack-item">
+              <div class="stack-icon" style="background:rgba(16,163,127,.15);">🤖</div>
+              <div><div style="font-size:13px;font-weight:600;">OpenAI GPT-4</div><div style="font-size:11px;color:var(--muted);">Qualificação + mensagens</div></div>
+            </div>
+            <div class="stack-item">
+              <div class="stack-icon" style="background:rgba(104,160,99,.15);">🟢</div>
+              <div><div style="font-size:13px;font-weight:600;">Node.js / Python</div><div style="font-size:11px;color:var(--muted);">Lógica de negócio</div></div>
+            </div>
+            <div class="stack-item">
+              <div class="stack-icon" style="background:rgba(51,103,145,.15);">🐘</div>
+              <div><div style="font-size:13px;font-weight:600;">PostgreSQL + Redis</div><div style="font-size:11px;color:var(--muted);">DB principal + filas</div></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px;font-weight:600;">Frontend</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="stack-item">
+              <div class="stack-icon" style="background:rgba(0,0,0,.3);">▲</div>
+              <div><div style="font-size:13px;font-weight:600;">Next.js</div><div style="font-size:11px;color:var(--muted);">Interface do usuário</div></div>
+            </div>
+            <div class="stack-item">
+              <div class="stack-icon" style="background:rgba(56,189,248,.12);">🎨</div>
+              <div><div style="font-size:13px;font-weight:600;">TailwindCSS</div><div style="font-size:11px;color:var(--muted);">Design system</div></div>
+            </div>
+            <div class="stack-item">
+              <div class="stack-icon" style="background:rgba(255,107,53,.12);">📊</div>
+              <div><div style="font-size:13px;font-weight:600;">Recharts</div><div style="font-size:11px;color:var(--muted);">Gráficos e dashboards</div></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px;font-weight:600;">Integrações</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="stack-item">
+              <div class="stack-icon" style="background:rgba(255,255,255,.06);">💳</div>
+              <div><div style="font-size:13px;font-weight:600;">Stripe</div><div style="font-size:11px;color:var(--muted);">Pagamentos recorrentes</div></div>
+            </div>
+            <div class="stack-item">
+              <div class="stack-icon" style="background:rgba(227,0,0,.1);">📞</div>
+              <div><div style="font-size:13px;font-weight:600;">Twilio</div><div style="font-size:11px;color:var(--muted);">Ligações (Plano PRO)</div></div>
+            </div>
+            <div class="stack-item">
+              <div class="stack-icon" style="background:rgba(255,107,53,.12);">🔄</div>
+              <div><div style="font-size:13px;font-weight:600;">Pipedrive / n8n</div><div style="font-size:11px;color:var(--muted);">CRM + webhooks</div></div>
+            </div>
+            <div class="stack-item">
+              <div class="stack-icon" style="background:rgba(0,196,140,.1);">☁️</div>
+              <div><div style="font-size:13px;font-weight:600;">Vercel / AWS</div><div style="font-size:11px;color:var(--muted);">Deploy e infra</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SLIDE 7 — ROADMAP COM AIOX
+  ══════════════════════════════════════════════════ -->
+  <div class="slide" id="s7">
+    <div class="glow-circle" style="width:400px;height:400px;background:var(--green);top:-150px;right:-100px;opacity:.1;"></div>
+
+    <div style="width:100%;max-width:920px;">
+      <div class="tag"><span class="dot-tag"></span>Roadmap de Desenvolvimento</div>
+      <h2 style="margin-bottom:8px;">MVP em <span class="green">3–4 semanas</span> com AIOX.<br><span style="font-size:clamp(14px,1.8vw,20px);font-weight:400;color:var(--muted);">Desenvolvimento tradicional levaria 2–3 meses.</span></h2>
+      <div class="divider"></div>
+
+      <div class="grid-3" style="margin-top:24px;">
+        <div class="phase-card p1">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+            <span class="badge badge-green">Fase 1</span>
+            <strong style="font-size:13px;">MVP — 3 a 4 semanas</strong>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <div class="sprint-item"><div class="sprint-dot" style="background:var(--green);"></div><span>Semana 1: Setup + Auth + DB</span></div>
+            <div class="sprint-item"><div class="sprint-dot" style="background:var(--green);"></div><span>Semana 1-2: Integração Unpile</span></div>
+            <div class="sprint-item"><div class="sprint-dot" style="background:var(--green);"></div><span>Semana 2: ICP Score com OpenAI</span></div>
+            <div class="sprint-item"><div class="sprint-dot" style="background:var(--green);"></div><span>Semana 3: Automação básica</span></div>
+            <div class="sprint-item"><div class="sprint-dot" style="background:var(--green);"></div><span>Semana 4: Dashboard + testes</span></div>
+          </div>
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(0,196,140,.2);">
+            <div style="font-size:11px;color:var(--green);font-weight:600;">Entregável</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">Captação + Qualificação + Automação básica funcionando</div>
+          </div>
+        </div>
+
+        <div class="phase-card p2">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+            <span class="badge badge-blue">Fase 2</span>
+            <strong style="font-size:13px;">Produto Completo — 3–4 semanas</strong>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <div class="sprint-item"><div class="sprint-dot" style="background:var(--blue-light);"></div><span>Funil avançado + A/B testing</span></div>
+            <div class="sprint-item"><div class="sprint-dot" style="background:var(--blue-light);"></div><span>Engajamento inteligente</span></div>
+            <div class="sprint-item"><div class="sprint-dot" style="background:var(--blue-light);"></div><span>Integração Twilio (ligações)</span></div>
+            <div class="sprint-item"><div class="sprint-dot" style="background:var(--blue-light);"></div><span>Webhooks CRM (Pipedrive)</span></div>
+            <div class="sprint-item"><div class="sprint-dot" style="background:var(--blue-light);"></div><span>Relatórios + previsões IA</span></div>
+          </div>
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(0,160,220,.2);">
+            <div style="font-size:11px;color:var(--blue-light);font-weight:600;">Entregável</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">Plano PRO completo e operacional</div>
+          </div>
+        </div>
+
+        <div class="phase-card p3">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+            <span class="badge badge-orange">Fase 3</span>
+            <strong style="font-size:13px;">Escala — 2–3 semanas</strong>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <div class="sprint-item"><div class="sprint-dot" style="background:var(--orange);"></div><span>Performance + Redis queues</span></div>
+            <div class="sprint-item"><div class="sprint-dot" style="background:var(--orange);"></div><span>Compliance LGPD</span></div>
+            <div class="sprint-item"><div class="sprint-dot" style="background:var(--orange);"></div><span>Onboarding interativo</span></div>
+            <div class="sprint-item"><div class="sprint-dot" style="background:var(--orange);"></div><span>Enterprise + white-label</span></div>
+            <div class="sprint-item"><div class="sprint-dot" style="background:var(--orange);"></div><span>Marketplace de serviços</span></div>
+          </div>
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,107,53,.2);">
+            <div style="font-size:11px;color:var(--orange);font-weight:600;">Entregável</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">Plataforma escalável e pronta para Enterprise</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;">
+        <div class="badge badge-green">✓ AIOX acelera 5x o desenvolvimento</div>
+        <div class="badge badge-blue">✓ MVP em 3-4 semanas (vs 2-3 meses)</div>
+        <div class="badge badge-blue">✓ Produto completo em 8-10 semanas</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SLIDE 8 — PLANOS E PREÇOS
+  ══════════════════════════════════════════════════ -->
+  <div class="slide" id="s8">
+    <div class="glow-circle" style="width:400px;height:400px;background:var(--blue);bottom:-150px;left:-100px;opacity:.12;"></div>
+
+    <div style="width:100%;max-width:900px;">
+      <div class="tag"><span class="dot-tag"></span>Modelo de Monetização</div>
+      <h2 style="margin-bottom:8px;">3 planos. <span class="blue">Margem de 65–75%.</span></h2>
+      <div class="divider"></div>
+
+      <div class="grid-3" style="margin-top:28px;">
+        <div class="plan-card">
+          <div>
+            <div class="badge badge-blue" style="margin-bottom:10px;">Básico</div>
+            <div class="price">R$ 247<span>/mês</span></div>
+            <div style="font-size:11px;color:var(--green);margin-top:4px;">Margem: 75% · Custo: ~R$ 62</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:7px;border-top:1px solid var(--border);padding-top:14px;">
+            <div class="plan-feature"><span class="chk">✓</span>100 leads/mês</div>
+            <div class="plan-feature"><span class="chk">✓</span>1 campanha ativa</div>
+            <div class="plan-feature"><span class="chk">✓</span>Funil pré-configurado</div>
+            <div class="plan-feature"><span class="chk">✓</span>ICP Score automático</div>
+            <div class="plan-feature"><span class="chk">✓</span>Relatórios básicos</div>
+            <div class="plan-feature"><span class="chk">✓</span>Suporte por email</div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);">Consultores, freelancers, pequenos B2B</div>
+        </div>
+
+        <div class="plan-card featured">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+              <div class="badge badge-blue">PRO</div>
+              <div style="font-size:10px;background:var(--blue);color:#fff;padding:2px 8px;border-radius:50px;font-weight:700;">RECOMENDADO</div>
+            </div>
+            <div class="price">R$ 997<span>/mês</span></div>
+            <div style="font-size:11px;color:var(--green);margin-top:4px;">Margem: 70% · Custo: ~R$ 299</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:7px;border-top:1px solid var(--blue);padding-top:14px;">
+            <div class="plan-feature"><span class="chk">✓</span>Leads ilimitados</div>
+            <div class="plan-feature"><span class="chk">✓</span>5 campanhas simultâneas</div>
+            <div class="plan-feature"><span class="chk">✓</span>Funil personalizável + A/B</div>
+            <div class="plan-feature"><span class="chk">✓</span>ICP Score avançado multi-critério</div>
+            <div class="plan-feature"><span class="chk">✓</span>Ligações integradas (100 min)</div>
+            <div class="plan-feature"><span class="chk">✓</span>Integrações CRM</div>
+            <div class="plan-feature"><span class="chk">✓</span>Onboarding + suporte prioritário</div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);">Agências, SaaS B2B, times de vendas</div>
+        </div>
+
+        <div class="plan-card">
+          <div>
+            <div class="badge badge-orange" style="margin-bottom:10px;">Enterprise</div>
+            <div class="price">R$ 2.497<span>/mês</span></div>
+            <div style="font-size:11px;color:var(--green);margin-top:4px;">Margem: 65% · Custo: ~R$ 874</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:7px;border-top:1px solid var(--border);padding-top:14px;">
+            <div class="plan-feature"><span class="chk">✓</span>Tudo do PRO +</div>
+            <div class="plan-feature"><span class="chk">✓</span>Múltiplas contas LinkedIn</div>
+            <div class="plan-feature"><span class="chk">✓</span>White-label opcional</div>
+            <div class="plan-feature"><span class="chk">✓</span>API dedicada</div>
+            <div class="plan-feature"><span class="chk">✓</span>Ligações ilimitadas</div>
+            <div class="plan-feature"><span class="chk">✓</span>Consultoria estratégica mensal</div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);">Empresas médias/grandes</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SLIDE 9 — PROJEÇÃO FINANCEIRA
+  ══════════════════════════════════════════════════ -->
+  <div class="slide" id="s9">
+    <div class="glow-circle" style="width:500px;height:500px;background:var(--green);top:-200px;right:-200px;opacity:.1;"></div>
+
+    <div style="width:100%;max-width:900px;">
+      <div class="tag"><span class="dot-tag"></span>Projeção Financeira</div>
+      <h2 style="margin-bottom:8px;"><span class="green">R$ 500k</span> ARR no cenário conservador.<br><span class="blue">R$ 1,2M</span> no cenário otimista.</h2>
+      <div class="divider"></div>
+
+      <div class="grid-2" style="margin-top:28px;gap:28px;">
+        <div>
+          <div style="font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;">Cenário Conservador · MRR</div>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <div class="fin-row">
+              <div style="font-size:12px;width:60px;flex-shrink:0;">Mês 1-3</div>
+              <div class="fin-bar-wrap"><div class="fin-bar" style="width:7%;"></div></div>
+              <div style="font-size:12px;color:var(--green);width:80px;text-align:right;flex-shrink:0;">R$ 4.464</div>
+            </div>
+            <div class="fin-row">
+              <div style="font-size:12px;width:60px;flex-shrink:0;">Mês 4-6</div>
+              <div class="fin-bar-wrap"><div class="fin-bar" style="width:25%;"></div></div>
+              <div style="font-size:12px;color:var(--green);width:80px;text-align:right;flex-shrink:0;">R$ 16.641</div>
+            </div>
+            <div class="fin-row">
+              <div style="font-size:12px;width:60px;flex-shrink:0;">Mês 7-9</div>
+              <div class="fin-bar-wrap"><div class="fin-bar" style="width:60%;"></div></div>
+              <div style="font-size:12px;color:var(--green);width:80px;text-align:right;flex-shrink:0;">R$ 39.815</div>
+            </div>
+            <div class="fin-row">
+              <div style="font-size:12px;width:60px;flex-shrink:0;">Mês 10-12</div>
+              <div class="fin-bar-wrap"><div class="fin-bar" style="width:100%;"></div></div>
+              <div style="font-size:12px;color:var(--green);width:80px;text-align:right;flex-shrink:0;">R$ 66.621</div>
+            </div>
+          </div>
+          <div style="margin-top:16px;display:flex;gap:16px;">
+            <div class="metric-big"><div class="num green">~R$ 500k</div><div class="label">ARR Ano 1</div></div>
+            <div class="metric-big"><div class="num blue">65%</div><div class="label">Margem Líquida</div></div>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;">Cenário Otimista · MRR</div>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <div class="fin-row">
+              <div style="font-size:12px;width:60px;flex-shrink:0;">Mês 1-3</div>
+              <div class="fin-bar-wrap"><div class="fin-bar" style="width:7%;background:linear-gradient(90deg,var(--green),#00e5a6);"></div></div>
+              <div style="font-size:12px;color:var(--green);width:80px;text-align:right;flex-shrink:0;">R$ 10.417</div>
+            </div>
+            <div class="fin-row">
+              <div style="font-size:12px;width:60px;flex-shrink:0;">Mês 4-6</div>
+              <div class="fin-bar-wrap"><div class="fin-bar" style="width:24%;background:linear-gradient(90deg,var(--green),#00e5a6);"></div></div>
+              <div style="font-size:12px;color:var(--green);width:80px;text-align:right;flex-shrink:0;">R$ 35.331</div>
+            </div>
+            <div class="fin-row">
+              <div style="font-size:12px;width:60px;flex-shrink:0;">Mês 7-9</div>
+              <div class="fin-bar-wrap"><div class="fin-bar" style="width:54%;background:linear-gradient(90deg,var(--green),#00e5a6);"></div></div>
+              <div style="font-size:12px;color:var(--green);width:80px;text-align:right;flex-shrink:0;">R$ 79.531</div>
+            </div>
+            <div class="fin-row">
+              <div style="font-size:12px;width:60px;flex-shrink:0;">Mês 10-12</div>
+              <div class="fin-bar-wrap"><div class="fin-bar" style="width:100%;background:linear-gradient(90deg,var(--green),#00e5a6);"></div></div>
+              <div style="font-size:12px;color:var(--green);width:80px;text-align:right;flex-shrink:0;">R$ 146.891</div>
+            </div>
+          </div>
+          <div style="margin-top:16px;display:flex;gap:16px;">
+            <div class="metric-big"><div class="num green">~R$ 1,2M</div><div class="label">ARR Ano 1</div></div>
+            <div class="metric-big"><div class="num blue">68%</div><div class="label">Margem Líquida</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;">
+        <div class="badge badge-green">✓ Add-ons: até +R$ 1.497/cliente</div>
+        <div class="badge badge-blue">✓ Receita recorrente 100% SaaS</div>
+        <div class="badge badge-blue">✓ LTV médio estimado: 18 meses</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SLIDE 10 — VS CONCORRÊNCIA
+  ══════════════════════════════════════════════════ -->
+  <div class="slide" id="s10">
+    <div style="width:100%;max-width:900px;">
+      <div class="tag"><span class="dot-tag"></span>Vantagem Competitiva</div>
+      <h2 style="margin-bottom:8px;">LinkedFlow vs <span class="orange">Concorrência.</span></h2>
+      <div class="divider"></div>
+
+      <div style="margin-top:24px;" class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Funcionalidade</th>
+              <th style="color:var(--blue-light);">LinkedFlow</th>
+              <th>Tracionei</th>
+              <th>Waalaxy</th>
+              <th>Phantombuster</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>ICP Score multidimensional (IA)</td>
+              <td style="color:var(--green);font-weight:700;">✓ Avançado</td>
+              <td style="color:var(--muted);">Básico</td>
+              <td style="color:var(--orange);">✗</td>
+              <td style="color:var(--orange);">✗</td>
+            </tr>
+            <tr>
+              <td>Integração com ligações</td>
+              <td style="color:var(--green);font-weight:700;">✓ Twilio nativo</td>
+              <td style="color:var(--orange);">✗</td>
+              <td style="color:var(--orange);">✗</td>
+              <td style="color:var(--orange);">✗</td>
+            </tr>
+            <tr>
+              <td>Funil de marketing estruturado</td>
+              <td style="color:var(--green);font-weight:700;">✓ 6 etapas + A/B</td>
+              <td style="color:var(--muted);">Parcial</td>
+              <td style="color:var(--muted);">Básico</td>
+              <td style="color:var(--orange);">✗</td>
+            </tr>
+            <tr>
+              <td>Lead Intent Prediction (IA)</td>
+              <td style="color:var(--green);font-weight:700;">✓</td>
+              <td style="color:var(--orange);">✗</td>
+              <td style="color:var(--orange);">✗</td>
+              <td style="color:var(--orange);">✗</td>
+            </tr>
+            <tr>
+              <td>ROI Calculator integrado</td>
+              <td style="color:var(--green);font-weight:700;">✓ Tempo real</td>
+              <td style="color:var(--orange);">✗</td>
+              <td style="color:var(--orange);">✗</td>
+              <td style="color:var(--orange);">✗</td>
+            </tr>
+            <tr>
+              <td>Sem Sales Navigator</td>
+              <td style="color:var(--green);font-weight:700;">✓</td>
+              <td style="color:var(--green);">✓</td>
+              <td style="color:var(--orange);">✗</td>
+              <td style="color:var(--orange);">✗</td>
+            </tr>
+            <tr>
+              <td>Plano de entrada</td>
+              <td style="color:var(--green);font-weight:700;">R$ 247/mês</td>
+              <td>R$ 497/mês</td>
+              <td>€ 112/mês</td>
+              <td>US$ 69/mês</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SLIDE 11 — RISCOS E MITIGAÇÕES
+  ══════════════════════════════════════════════════ -->
+  <div class="slide" id="s11">
+    <div class="glow-circle" style="width:400px;height:400px;background:var(--orange);bottom:-100px;left:-100px;opacity:.1;"></div>
+
+    <div style="width:100%;max-width:900px;">
+      <div class="tag"><span class="dot-tag"></span>Riscos e Mitigações</div>
+      <h2 style="margin-bottom:8px;">Mapeamos os riscos.<br><span class="blue">Temos plano para cada um.</span></h2>
+      <div class="divider"></div>
+
+      <div class="grid-2" style="margin-top:28px;gap:16px;">
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <span class="badge badge-orange">Alto</span>
+            <h3 style="font-size:14px;">Limitações da Unpile API</h3>
+          </div>
+          <div class="checklist">
+            <div class="check-item"><div class="check-icon">✓</div>Plano B: Phantombuster + Waalaxy</div>
+            <div class="check-item"><div class="check-icon">✓</div>Scraper próprio em desenvolvimento paralelo</div>
+            <div class="check-item"><div class="check-icon">✓</div>Diversificação: Instagram e Facebook</div>
+          </div>
+        </div>
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <span class="badge badge-orange">Alto</span>
+            <h3 style="font-size:14px;">Ban de Contas LinkedIn</h3>
+          </div>
+          <div class="checklist">
+            <div class="check-item"><div class="check-icon">✓</div>Máx. 25 ações/dia com randomização</div>
+            <div class="check-item"><div class="check-icon">✓</div>Comportamento humanizado (pausas, variações)</div>
+            <div class="check-item"><div class="check-icon">✓</div>Reembolso garantido em caso de ban</div>
+          </div>
+        </div>
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <span class="badge badge-blue">Médio</span>
+            <h3 style="font-size:14px;">Churn Alto</h3>
+          </div>
+          <div class="checklist">
+            <div class="check-item"><div class="check-icon">✓</div>Onboarding guiado obrigatório</div>
+            <div class="check-item"><div class="check-icon">✓</div>Success team: contato semanal no 1º mês</div>
+            <div class="check-item"><div class="check-icon">✓</div>ROI Calculator — prova de valor constante</div>
+          </div>
+        </div>
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <span class="badge badge-blue">Médio</span>
+            <h3 style="font-size:14px;">Concorrência (Tracionei 2.0)</h3>
+          </div>
+          <div class="checklist">
+            <div class="check-item"><div class="check-icon">✓</div>Qualificação IA (ICP Score multi-critério)</div>
+            <div class="check-item"><div class="check-icon">✓</div>Ligações integradas (exclusivo)</div>
+            <div class="check-item"><div class="check-icon">✓</div>Preço 50% menor no plano básico</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SLIDE 12 — COMPARATIVO DE ENTREGA
+  ══════════════════════════════════════════════════ -->
+  <div class="slide" id="s12">
+    <div class="glow-circle" style="width:500px;height:500px;background:var(--green);top:-200px;left:-150px;opacity:.12;"></div>
+    <div class="glow-circle" style="width:400px;height:400px;background:var(--blue);bottom:-150px;right:-100px;opacity:.15;"></div>
+
+    <div style="width:100%;max-width:960px;">
+      <div class="tag"><span class="dot-tag"></span>Comparativo de Entrega</div>
+      <h2 style="margin-bottom:4px;">AIOX vs <span class="orange">Desenvolvimento Manual.</span></h2>
+      <p style="font-size:13px;margin-bottom:0;">A mesma plataforma. Resultados em tempos completamente diferentes.</p>
+      <div class="divider"></div>
+
+      <!-- CABEÇALHO DOS TIMES -->
+      <div style="display:grid;grid-template-columns:1fr 40px 1fr;gap:0;margin-top:20px;align-items:stretch;">
+
+        <!-- LADO EMILY / AIOX -->
+        <div style="background:linear-gradient(135deg,rgba(0,196,140,.1),rgba(0,119,181,.08));border:1px solid rgba(0,196,140,.35);border-radius:16px;padding:20px 22px;">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+            <div style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--green),#00a878);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:#fff;flex-shrink:0;">E</div>
+            <div>
+              <div style="font-size:14px;font-weight:800;color:#fff;">Emily Susan</div>
+              <div style="font-size:11px;color:var(--green);font-weight:600;">Metodologia AIOX · Consultora e Gestora Tech · Dev AIOX + Marketing</div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(0,196,140,.1);border-radius:8px;border-left:3px solid var(--green);">
+              <div>
+                <div style="font-size:12px;font-weight:700;color:#fff;">Setup + Auth + DB + Unpile API</div>
+                <div style="font-size:10px;color:var(--muted);">AIOX gera toda estrutura base</div>
+              </div>
+              <div style="text-align:right;flex-shrink:0;">
+                <div style="font-size:15px;font-weight:900;color:var(--green);">2 dias</div>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(0,196,140,.1);border-radius:8px;border-left:3px solid var(--green);">
+              <div>
+                <div style="font-size:12px;font-weight:700;color:#fff;">ICP Score com OpenAI + Dashboard</div>
+                <div style="font-size:10px;color:var(--muted);">Algoritmo + UI gerados com IA</div>
+              </div>
+              <div style="text-align:right;flex-shrink:0;">
+                <div style="font-size:15px;font-weight:900;color:var(--green);">3 dias</div>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(0,196,140,.1);border-radius:8px;border-left:3px solid var(--green);">
+              <div>
+                <div style="font-size:12px;font-weight:700;color:#fff;">Automação de Funil + Mensagens</div>
+                <div style="font-size:10px;color:var(--muted);">Lógica de negócio com AIOX</div>
+              </div>
+              <div style="text-align:right;flex-shrink:0;">
+                <div style="font-size:15px;font-weight:900;color:var(--green);">4 dias</div>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(0,196,140,.1);border-radius:8px;border-left:3px solid var(--green);">
+              <div>
+                <div style="font-size:12px;font-weight:700;color:#fff;">Testes + Ajustes + Deploy</div>
+                <div style="font-size:10px;color:var(--muted);">Revisão e publicação</div>
+              </div>
+              <div style="text-align:right;flex-shrink:0;">
+                <div style="font-size:15px;font-weight:900;color:var(--green);">5 dias</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:14px;padding:12px 16px;background:rgba(0,196,140,.15);border-radius:10px;border:1px solid rgba(0,196,140,.4);display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;">MVP Pronto em</div>
+              <div style="font-size:26px;font-weight:900;color:var(--green);letter-spacing:-.03em;">3–4 semanas</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:32px;">⚡</div>
+              <div style="font-size:10px;color:var(--green);font-weight:700;">5× mais rápido</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VS -->
+        <div style="display:flex;align-items:center;justify-content:center;">
+          <div style="font-size:14px;font-weight:900;color:var(--orange);letter-spacing:.05em;writing-mode:vertical-rl;text-orientation:mixed;">VS</div>
+        </div>
+
+        <!-- LADO VINÍCIUS / MANUAL -->
+        <div style="background:rgba(255,107,53,.06);border:1px solid rgba(255,107,53,.2);border-radius:16px;padding:20px 22px;">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+            <div style="width:40px;height:40px;border-radius:10px;background:rgba(255,107,53,.2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:var(--orange);flex-shrink:0;">V</div>
+            <div>
+              <div style="font-size:14px;font-weight:800;color:#fff;">Vinícius Matos</div>
+              <div style="font-size:11px;color:var(--orange);font-weight:600;">Desenvolvimento Manual · Integrações à mão</div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(255,107,53,.07);border-radius:8px;border-left:3px solid rgba(255,107,53,.4);">
+              <div>
+                <div style="font-size:12px;font-weight:700;color:#fff;">Setup + Auth + DB + Unpile API</div>
+                <div style="font-size:10px;color:var(--muted);">Escrito linha a linha manualmente</div>
+              </div>
+              <div style="text-align:right;flex-shrink:0;">
+                <div style="font-size:15px;font-weight:900;color:var(--orange);">2–3 semanas</div>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(255,107,53,.07);border-radius:8px;border-left:3px solid rgba(255,107,53,.4);">
+              <div>
+                <div style="font-size:12px;font-weight:700;color:#fff;">ICP Score com OpenAI + Dashboard</div>
+                <div style="font-size:10px;color:var(--muted);">Integração e UI construídas do zero</div>
+              </div>
+              <div style="text-align:right;flex-shrink:0;">
+                <div style="font-size:15px;font-weight:900;color:var(--orange);">2–3 semanas</div>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(255,107,53,.07);border-radius:8px;border-left:3px solid rgba(255,107,53,.4);">
+              <div>
+                <div style="font-size:12px;font-weight:700;color:#fff;">Automação de Funil + Mensagens</div>
+                <div style="font-size:10px;color:var(--muted);">Lógica complexa sem assistência</div>
+              </div>
+              <div style="text-align:right;flex-shrink:0;">
+                <div style="font-size:15px;font-weight:900;color:var(--orange);">2–3 semanas</div>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(255,107,53,.07);border-radius:8px;border-left:3px solid rgba(255,107,53,.4);">
+              <div>
+                <div style="font-size:12px;font-weight:700;color:#fff;">Testes + Ajustes + Deploy</div>
+                <div style="font-size:10px;color:var(--muted);">Debug manual de todas as integrações</div>
+              </div>
+              <div style="text-align:right;flex-shrink:0;">
+                <div style="font-size:15px;font-weight:900;color:var(--orange);">1–2 semanas</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:14px;padding:12px 16px;background:rgba(255,107,53,.1);border-radius:10px;border:1px solid rgba(255,107,53,.3);display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;">MVP Pronto em</div>
+              <div style="font-size:26px;font-weight:900;color:var(--orange);letter-spacing:-.03em;">2–3 meses</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:32px;">🐢</div>
+              <div style="font-size:10px;color:var(--orange);font-weight:700;">ritmo tradicional</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RODAPÉ -->
+      <div style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between;">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <div class="badge badge-green">✓ AIOX entrega o MVP 5× mais rápido</div>
+          <div class="badge badge-green">✓ Produto completo em 8–10 semanas vs 6–9 meses</div>
+          <div class="badge badge-blue">✓ Marketing + Dev + Produto: uma pessoa, uma metodologia</div>
+        </div>
+        <div style="font-size:11px;color:var(--muted);text-align:right;">LinkedFlow · AIOX 2026</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SLIDE 13 — ARSENAL AIOX: SQUADS PREMIUM
+  ══════════════════════════════════════════════════ -->
+  <div class="slide" id="s13">
+    <div class="glow-circle" style="width:600px;height:600px;background:var(--blue);top:-250px;right:-200px;opacity:.18;"></div>
+    <div class="glow-circle" style="width:400px;height:400px;background:var(--green);bottom:-150px;left:-100px;opacity:.12;"></div>
+
+    <div style="width:100%;max-width:960px;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap;">
+        <div class="tag" style="margin-bottom:0;"><span class="dot-tag"></span>Arsenal AIOX</div>
+        <div style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:linear-gradient(135deg,#B45309,#F59E0B);padding:5px 14px;border-radius:50px;">⭐ PREMIUM</div>
+      </div>
+
+      <h2 style="margin-bottom:4px;">Squads AIOX — <span class="blue">o que nenhum concorrente tem.</span></h2>
+      <p style="font-size:13px;margin-bottom:0;">Cada squad vira uma funcionalidade nativa dentro do LinkedFlow. Especialistas autônomos trabalhando para o cliente 24/7.</p>
+      <div class="divider"></div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px;">
+
+        <!-- COLUNA ESQUERDA: DISPONÍVEIS AGORA -->
+        <div>
+          <div style="font-size:10px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.12em;margin-bottom:10px;display:flex;align-items:center;gap:6px;">
+            <div style="width:6px;height:6px;border-radius:50%;background:var(--green);"></div>
+            Squads disponíveis agora — desenvolvimento
+          </div>
+          <div style="display:flex;flex-direction:column;gap:7px;">
+
+            <div style="display:flex;align-items:flex-start;gap:10px;background:rgba(0,196,140,.07);border:1px solid rgba(0,196,140,.2);border-radius:10px;padding:10px 12px;">
+              <div style="font-size:18px;flex-shrink:0;">✍️</div>
+              <div>
+                <div style="font-size:12px;font-weight:700;color:#fff;">Copy Squad</div>
+                <div style="font-size:10px;color:var(--muted);">Sales page · VSL · Emails de onboarding · Ads</div>
+              </div>
+              <div class="badge badge-green" style="margin-left:auto;flex-shrink:0;font-size:9px;">Ativo</div>
+            </div>
+
+            <div style="display:flex;align-items:flex-start;gap:10px;background:rgba(0,196,140,.07);border:1px solid rgba(0,196,140,.2);border-radius:10px;padding:10px 12px;">
+              <div style="font-size:18px;flex-shrink:0;">🔬</div>
+              <div>
+                <div style="font-size:12px;font-weight:700;color:#fff;">Deep Research Squad</div>
+                <div style="font-size:10px;color:var(--muted);">Análise competitiva · Pesquisa de ICP · Inteligência de mercado</div>
+              </div>
+              <div class="badge badge-green" style="margin-left:auto;flex-shrink:0;font-size:9px;">Ativo</div>
+            </div>
+
+            <div style="display:flex;align-items:flex-start;gap:10px;background:rgba(0,196,140,.07);border:1px solid rgba(0,196,140,.2);border-radius:10px;padding:10px 12px;">
+              <div style="font-size:18px;flex-shrink:0;">💎</div>
+              <div>
+                <div style="font-size:12px;font-weight:700;color:#fff;">Offer Book Squad</div>
+                <div style="font-size:10px;color:var(--muted);">Refinamento de planos · Pricing · Bonus stack · Garantias</div>
+              </div>
+              <div class="badge badge-green" style="margin-left:auto;flex-shrink:0;font-size:9px;">Ativo</div>
+            </div>
+
+            <div style="display:flex;align-items:flex-start;gap:10px;background:rgba(0,196,140,.07);border:1px solid rgba(0,196,140,.2);border-radius:10px;padding:10px 12px;">
+              <div style="font-size:18px;flex-shrink:0;">🎬</div>
+              <div>
+                <div style="font-size:12px;font-weight:700;color:#fff;">Content Distillery + Erica Squad</div>
+                <div style="font-size:10px;color:var(--muted);">Lives → 60+ peças · Roteiros · Demo scripts · Repurposing</div>
+              </div>
+              <div class="badge badge-green" style="margin-left:auto;flex-shrink:0;font-size:9px;">Ativo</div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- COLUNA DIREITA: A CONSTRUIR (DIFERENCIAIS) -->
+        <div>
+          <div style="font-size:10px;font-weight:700;color:#F59E0B;text-transform:uppercase;letter-spacing:.12em;margin-bottom:10px;display:flex;align-items:center;gap:6px;">
+            <div style="width:6px;height:6px;border-radius:50%;background:#F59E0B;animation:blink 1.5s infinite;"></div>
+            Squads a construir — diferenciais do produto
+          </div>
+          <div style="display:flex;flex-direction:column;gap:7px;">
+
+            <div style="display:flex;align-items:flex-start;gap:10px;background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.25);border-radius:10px;padding:10px 12px;">
+              <div style="font-size:18px;flex-shrink:0;">📝</div>
+              <div style="flex:1;">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <div style="font-size:12px;font-weight:700;color:#fff;">LinkedIn Content Squad</div>
+                  <div style="font-size:9px;background:rgba(0,119,181,.3);color:var(--blue-light);padding:2px 7px;border-radius:50px;font-weight:600;">PRO</div>
+                </div>
+                <div style="font-size:10px;color:var(--muted);">30 posts em 20 min · Calibrado pelo ICP Score do lead</div>
+              </div>
+              <div style="font-size:9px;color:#F59E0B;font-weight:700;flex-shrink:0;">Fase 1</div>
+            </div>
+
+            <div style="display:flex;align-items:flex-start;gap:10px;background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.25);border-radius:10px;padding:10px 12px;">
+              <div style="font-size:18px;flex-shrink:0;">💬</div>
+              <div style="flex:1;">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <div style="font-size:12px;font-weight:700;color:#fff;">Outreach Copywriting Squad</div>
+                  <div style="font-size:9px;background:rgba(0,119,181,.3);color:var(--blue-light);padding:2px 7px;border-radius:50px;font-weight:600;">PRO</div>
+                </div>
+                <div style="font-size:10px;color:var(--muted);">DMs cirúrgicas por cargo + setor + score · Taxa de resposta 5×</div>
+              </div>
+              <div style="font-size:9px;color:#F59E0B;font-weight:700;flex-shrink:0;">Fase 1</div>
+            </div>
+
+            <div style="display:flex;align-items:flex-start;gap:10px;background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.25);border-radius:10px;padding:10px 12px;">
+              <div style="font-size:18px;flex-shrink:0;">🕵️</div>
+              <div style="flex:1;">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <div style="font-size:12px;font-weight:700;color:#fff;">Competitor Intelligence Squad</div>
+                  <div style="font-size:9px;background:rgba(255,107,53,.25);color:var(--orange);padding:2px 7px;border-radius:50px;font-weight:600;">ENTERPRISE</div>
+                </div>
+                <div style="font-size:10px;color:var(--muted);">Monitora concorrentes do cliente no LinkedIn · Nenhum BR tem isso</div>
+              </div>
+              <div style="font-size:9px;color:#F59E0B;font-weight:700;flex-shrink:0;">Fase 2</div>
+            </div>
+
+            <div style="display:flex;align-items:flex-start;gap:10px;background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.25);border-radius:10px;padding:10px 12px;">
+              <div style="font-size:18px;flex-shrink:0;">📊</div>
+              <div style="flex:1;">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <div style="font-size:12px;font-weight:700;color:#fff;">ROI Report Squad</div>
+                  <div style="font-size:9px;background:rgba(255,107,53,.25);color:var(--orange);padding:2px 7px;border-radius:50px;font-weight:600;">ENTERPRISE</div>
+                </div>
+                <div style="font-size:10px;color:var(--muted);">Relatório mensal automático · Prova de valor · Reduz churn</div>
+              </div>
+              <div style="font-size:9px;color:#F59E0B;font-weight:700;flex-shrink:0;">Fase 3</div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- RODAPÉ IMPACTO -->
+      <div style="margin-top:16px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;text-align:center;">
+          <div style="font-size:20px;font-weight:900;color:var(--green);">6×</div>
+          <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:2px;">mais squads que concorrentes</div>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;text-align:center;">
+          <div style="font-size:20px;font-weight:900;color:var(--blue-light);">24/7</div>
+          <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:2px;">especialistas autônomos</div>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;text-align:center;">
+          <div style="font-size:20px;font-weight:900;color:#F59E0B;">18m+</div>
+          <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:2px;">LTV médio estimado</div>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;text-align:center;">
+          <div style="font-size:20px;font-weight:900;color:var(--green);">↓70%</div>
+          <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:2px;">churn com ROI Squad</div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;text-align:center;padding:12px;background:linear-gradient(135deg,rgba(0,119,181,.1),rgba(245,158,11,.06));border-radius:10px;border:1px solid rgba(245,158,11,.2);">
+        <div style="font-size:13px;font-weight:700;color:#fff;">"LinkedFlow não é uma ferramenta. É um <span style="color:#F59E0B;">LinkedIn Growth Operating System</span> com IA nativa em cada etapa."</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px;">Emily Susan · Metodologia AIOX · 2026</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const slides    = document.querySelectorAll('.slide');
+const total     = slides.length;
+let cur         = 0;
+
+const progressEl  = document.getElementById('progressBar');
+const slideNumEl  = document.getElementById('slideNum');
+const sidebarFill = document.getElementById('sidebarFill');
+const track       = document.getElementById('sidebarTrack');
+
+// Altura da track adaptada ao viewport (13 slides)
+function trackHeight() {
+  return window.innerWidth <= 768 ? 180 : 300;
+}
+
+// Cria os pontos sobrepostos na trilha
+const sidebarDotEls = [];
+slides.forEach((_, i) => {
+  const d = document.createElement('button');
+  d.className = 'sidebar-dot' + (i === 0 ? ' active' : '');
+  d.title = 'Slide ' + (i + 1);
+  d.onclick = () => goTo(i);
+  track.appendChild(d);
+  sidebarDotEls.push(d);
+});
+
+function updateTrack() {
+  const h = trackHeight();
+  track.style.height = h + 'px';
+  sidebarDotEls.forEach((d, i) => {
+    d.style.top = (i / (total - 1)) * h + 'px';
+  });
+  const fillH = cur === 0 ? 0 : (cur / (total - 1)) * h;
+  sidebarFill.style.height = fillH + 'px';
+}
+
+function goTo(n) {
+  // scroll do slide atual de volta ao topo
+  slides[cur].scrollTop = 0;
+  slides[cur].classList.remove('active');
+  slides[cur].classList.add('prev');
+  setTimeout(() => slides[cur].classList.remove('prev'), 500);
+
+  cur = (n + total) % total;
+  slides[cur].classList.add('active');
+  slides[cur].scrollTop = 0;
+
+  const pct = (cur + 1) / total * 100;
+  progressEl.style.width = pct + '%';
+  slideNumEl.textContent = String(cur + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+
+  const h = trackHeight();
+  sidebarFill.style.height = (cur === 0 ? 0 : (cur / (total - 1)) * h) + 'px';
+  sidebarDotEls.forEach((d, i) => d.classList.toggle('active', i === cur));
+}
+
+// Inicializa
+updateTrack();
+goTo(0);
+
+window.addEventListener('resize', updateTrack);
+
+function go(dir) { goTo(cur + dir); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   go(-1);
+});
+
+// Swipe — distingue scroll vertical de navegação horizontal
+let tx = 0, ty = 0;
+document.addEventListener('touchstart', e => {
+  tx = e.touches[0].clientX;
+  ty = e.touches[0].clientY;
+}, { passive: true });
+
+document.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  // só muda slide se o gesto for mais horizontal do que vertical
+  if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40) {
+    go(dx < 0 ? 1 : -1);
+  }
+}, { passive: true });
+</script>
+</body>
+</html>
